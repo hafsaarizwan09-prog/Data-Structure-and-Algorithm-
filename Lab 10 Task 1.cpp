@@ -2,123 +2,110 @@
 #include <string>
 using namespace std;
 
-struct Node{
-    string data;
+struct Node {
+    string page;
     Node* next;
-    Node(string page){
-    data = page;
-    next = nullptr;
+    Node(string p) {
+        page = p;
+        next = nullptr;
     }
 };
-class Stack
-{
+
+class Browser {
 private:
     Node* top;
-    int count;
+    string currentPage;
 
 public:
-    Stack()
-    {
-    top = nullptr;
-    count = 0;
+    Browser() {
+        top = nullptr;
+        currentPage = "";
     }
-    ~Stack()
-    {
-    while (top != nullptr){
-    Node* temp = top;
-    top = top->next;
-    delete temp;
+
+    void visitPage(string page) {
+        if (currentPage != "") {
+            Node* newNode = new Node(currentPage);
+            newNode->next = top;
+            top = newNode;
+        }
+        currentPage = page;
+        cout << "Visited: " << currentPage << endl;
     }
+
+    void back() {
+        if (top == nullptr) {
+            cout << "Cannot go back." << endl;
+            return;
+        }
+        Node* temp = top;
+        currentPage = temp->page;
+        top = top->next;
+        delete temp;
+        cout << "Returned to: " << currentPage << endl;
     }
-    bool isEmpty()
-    {
-    return top == nullptr;
+
+    void showCurrentPage() {
+        if (currentPage == "")
+            cout << "No page open." << endl;
+        else
+            cout << "Current page: " << currentPage << endl;
     }
-    int size(){
-    return count;
+
+    void showHistory() {
+        if (top == nullptr) {
+            cout << "History is empty." << endl;
+            return;
+        }
+        cout << "History (most recent to oldest): ";
+        Node* temp = top;
+        while (temp != nullptr) {
+            cout << temp->page << " ";
+            temp = temp->next;
+        }
+        cout << endl;
     }
-    void push(string page) {
-    Node* newNode = new Node(page);
-    newNode->next = top;
-    top = newNode;
-    count++;
-    }
-    void pop() {
-    if (isEmpty())
-    return;
-    Node* temp = top;
-    top = top->next;
-    delete temp;
-    count--;
-    }
-    string peek()
-    {
-    if (isEmpty())
-    return "";
-    return top->data;
-    }
-    void display()
-    {
-    if (isEmpty())
-    {
-    cout << "History is empty" << endl;
-    return;
-    }
-    Node* current = top;
-    cout << "History (current to oldest): ";
-    while (current != nullptr)
-    {
-    cout << current->data << " ";
-    current = current->next;
-    }
-    cout << endl;
+
+    ~Browser() {
+        while (top != nullptr) {
+            Node* temp = top;
+            top = top->next;
+            delete temp;
+        }
     }
 };
-int main(){
-    Stack history;
+
+int main() {
+    Browser browser;
     int choice;
     string page;
-    do{
-    cout << "\n1. Visit page";
-    cout << "\n2. Back";
-    cout << "\n3. Current page";
-    cout << "\n4. History";
-    cout << "\n0. Exit";
-    cout << "\nEnter choice: ";
-    cin >> choice;
-    switch (choice){
-    case 1:
-    cout << "Enter page name: ";
-    cin >> page;
-    history.push(page);
-    cout << "Visited: " << page << endl;
-    break;
-    case 2:
-    if (history.size() <= 1) {
-    cout << "Cannot go back" << endl;
-    }
-    else {
-    history.pop();
-    cout << "Current page: "
-    << history.peek() << endl;
-    }
-    break;
-    case 3:
-    if (history.isEmpty())
-    cout << "No page open" << endl;
-    else
-    cout << "Current page: "
-    << history.peek() << endl;
-    break;
-    case 4:
-    history.display();
-    break;
-    case 0:
-    cout << "Exiting browser" << endl;
-    break;
-    default:
-    cout << "Invalid choice" << endl;
-    }
+
+    do {
+        cout << "\n1. Visit page\n2. Back\n3. Current page\n4. History\n0. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            cout << "Enter page name: ";
+            cin >> page;
+            browser.visitPage(page);
+            break;
+        case 2:
+            browser.back();
+            break;
+        case 3:
+            browser.showCurrentPage();
+            break;
+        case 4:
+            browser.showHistory();
+            break;
+        case 0:
+            cout << "Exiting browser." << endl;
+            break;
+        default:
+            cout << "Invalid choice." << endl;
+        }
     } while (choice != 0);
+
     return 0;
 }

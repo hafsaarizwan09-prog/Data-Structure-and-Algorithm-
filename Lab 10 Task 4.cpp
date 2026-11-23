@@ -1,77 +1,33 @@
 #include <iostream>
 using namespace std;
-struct Node{
-    int data;
-    Node* next;
-    Node(int value){
-    data = value;
-    next = nullptr;
-    }
-};
 
-class Stack {
-private:
-    Node* top;
-public:
-    Stack(){
-    top = nullptr;
-    }
-    ~Stack()
-    {
-    while (!isEmpty())
-    {
-    pop();
-    }
-    }
+int main() {
+    int number, binary[32], i = 0;
 
-    bool isEmpty()
-    {
-    return top == nullptr;
-    }
-    void push(int value)
-    {
-    Node* newNode = new Node(value);
-    newNode->next = top;
-    top = newNode;
-    }
-
-    int pop(){
-    if (isEmpty())
-    return -1;
-    Node* temp = top;
-    int value = temp->data;
-    top = top->next;
-    delete temp;
-    return value;
-    }
-};
-
-int main(){
-    int number;
-    cout << "Enter number: ";
+    cout << "Enter a non-negative number: ";
     cin >> number;
-    if ( number < 0) {
-    cout << "Please enter a non-negative number"
-    << endl;
-    return 0;
+
+    if (number < 0) {
+        cout << "Please enter a non-negative number." << endl;
+        return 0;
     }
-    Stack s ;
-    if ( number == 0){
-    s.push(0);
+
+    if (number == 0) {
+        cout << "Binary: 0" << endl;
+        return 0;
     }
-    else{
-    while ( number > 0)
-    {
-    int remainder = number % 2;
-    s.push(remainder);
-    number = number / 2;
+
+    while (number > 0) {
+        binary[i] = number % 2;
+        number = number / 2;
+        i++;
     }
-    }
+
     cout << "Binary: ";
-    while (! s.isEmpty())
-    {
-    cout << s.pop();
+    for (int j = i - 1; j >= 0; j--) {
+        cout << binary[j];
     }
     cout << endl;
+
     return 0;
 }
